@@ -19,6 +19,7 @@ See the Mulan PSL v2 for more details. */
 #include "rm_defs.h"
 
 class RmManager;
+class BufferPoolManager;  // 前向声明
 
 /* 对表数据文件中的页面进行封装 */
 struct RmPageHandle {

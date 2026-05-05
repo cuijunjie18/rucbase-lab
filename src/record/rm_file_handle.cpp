@@ -51,11 +51,11 @@ Rid RmFileHandle::insert_record(char* buf, Context* context) {
     if (Bitmap::first_bit(false, page_handle.bitmap, file_hdr_.num_records_per_page) == file_hdr_.num_records_per_page) {
         // 页面已满，更新first_free_page_no指向下一个空闲页
         page_handle.page_hdr->next_free_page_no = file_hdr_.first_free_page_no;
-        file_hdr_.first_free_page_no = page_handle.page_hdr->next_free_page_no;
+        file_hdr_.first_free_page_no = RM_NO_PAGE;  // 页面已满，first_free_page_no设为-1
     }
     
     // 标记页面为脏页
-    page_handle.page->is_dirty_ = true;
+    BufferPoolManager::mark_dirty(page_handle.page);
     
     return Rid{page_handle.page->get_page_id().page_no, slot_no};
 }
@@ -73,7 +73,7 @@ void RmFileHandle::insert_record(const Rid& rid, char* buf) {
     Bitmap::set(page_handle.bitmap, rid.slot_no);
     page_handle.page_hdr->num_records++;
     
-    page_handle.page->is_dirty_ = true;
+    BufferPoolManager::mark_dirty(page_handle.page);
 }
 
 /**
@@ -92,8 +92,7 @@ void RmFileHandle::delete_record(const Rid& rid, Context* context) {
     // 注意考虑删除一条记录后页面未满的情况，需要调用release_page_handle()
     release_page_handle(page_handle);
     
-    // 标记页面为脏页
-    page_handle.page->is_dirty_ = true;
+    BufferPoolManager::mark_dirty(page_handle.page);
 }
 
 
@@ -110,8 +109,7 @@ void RmFileHandle::update_record(const Rid& rid, char* buf, Context* context) {
     // 2. 更新记录
     memcpy(page_handle.get_slot(rid.slot_no), buf, file_hdr_.record_size);
     
-    // 标记页面为脏页
-    page_handle.page->is_dirty_ = true;
+    BufferPoolManager::mark_dirty(page_handle.page);
 }
 
 
@@ -127,7 +125,7 @@ RmPageHandle RmFileHandle::fetch_page_handle(int page_no) const {
     // 使用缓冲池获取指定页面，并生成page_handle返回给上层
     // if page_no is invalid, throw PageNotExistError exception
     if (page_no < 0 || page_no >= file_hdr_.num_pages) {
-        throw PageNotExistError(page_no);
+        throw PageNotExistError("table", page_no);
     }
     
     PageId page_id = {.fd = fd_, .page_no = page_no};
@@ -159,7 +157,7 @@ RmPageHandle RmFileHandle::create_new_page_handle() {
     file_hdr_.num_pages++;
     
     // 标记页面为脏页
-    page->is_dirty_ = true;
+    BufferPoolManager::mark_dirty(page);
     
     return page_handle;
 }

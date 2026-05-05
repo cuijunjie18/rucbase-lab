@@ -187,20 +187,30 @@ Page* BufferPoolManager::new_page(PageId* page_id) {
     
     Page* page = &pages_[frame_id];
     
-    // 2. 在fd对应的文件分配一个新的page_id
+    // 2. 如果victim frame中有脏页，先写回磁盘，并更新page_table
+    if (page->is_dirty_) {
+        disk_manager_->write_page(page->id_.fd, page->id_.page_no, page->get_data(), PAGE_SIZE);
+        page->is_dirty_ = false;
+    }
+    // 从page_table中删除旧的映射
+    if (page->id_.fd != -1 || page->id_.page_no != INVALID_PAGE_ID) {
+        page_table_.erase(page->id_);
+    }
+    
+    // 3. 在fd对应的文件分配一个新的page_id
     page_id_t new_page_no = disk_manager_->allocate_page(page_id->fd);
     PageId new_page_id = {.fd = page_id->fd, .page_no = new_page_no};
     
-    // 3. 将frame的数据写回磁盘（新页面初始化为0）
+    // 4. 将frame的数据清零并写回磁盘（新页面初始化为0）
     memset(page->get_data(), 0, PAGE_SIZE);
     disk_manager_->write_page(new_page_id.fd, new_page_id.page_no, page->get_data(), PAGE_SIZE);
     
-    // 4. 固定frame，更新pin_count_
+    // 5. 固定frame，更新pin_count_
     page->id_ = new_page_id;
     page->pin_count_ = 1;
     page->is_dirty_ = false;
     
-    // 5. 更新page table
+    // 6. 更新page table
     page_table_[new_page_id] = frame_id;
     
     // 返回page_id

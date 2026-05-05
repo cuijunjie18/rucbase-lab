@@ -6,15 +6,7 @@
 
 ## 最终测试步骤
 
-- 构建整个项目
-```shell
-cd <项目根目录>
-rm -rf build
-mkdir build
-cd build
-cmake ..
-make
-```
+不需要编译整个项目，仅需要测试
 
 - 任务1.1 磁盘存储管理器测试
 ```shell
@@ -48,31 +40,34 @@ make record_manager_test
 
 ### 任务1.1 磁盘存储管理器(10分)
 
-本任务要求补全DiskManager类，其负责读写指定页面、分配页面编号，以及对文件进行操作。
-
-
-需要编码的文件：src/storage/disk_manager.cpp
-测试文件：src/test/storage/disk_manager_test.cpp
+已经完成
 
 ## 任务1.2缓冲池替换策略(20分)
 
-需要编码的文件：src/replacer/Iru_replacer.cpp
-测试文件：src/test/storage/Iru_replacer_test.cpp
+已经完成
 
 ## 任务1.3缓冲池管理器(40分)
+
+无法通过测试
 
 需要编码的文件：src/storage/buffer_pool_manager.cpp
 测试文件：src/test/storage/buffer_pool_manager_test.cpp
 
 ## 任务2.1记录操作(15分)
 
+无法通过测试
+
 需要编码的文件：src/record/r_file_ handle.cpp
 测试文件：src/test/storage/record_manager_test.cpp
 
 ## 任务2.2记录迭代器(15分)
 
+无法通过测试
+
 需要编码的文件：src/record/rm_scan.cpp
 测试文件；src/test/storage/record_manager_test.cpp
 
+
+必要的时候可以修改其他文件
 
 我的要求是拿到满分
